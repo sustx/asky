@@ -3385,3 +3385,7 @@ RuntimeError: FFmpeg extension is not available.
 RealTimeSTT: root - WARNING - Audio queue size exceeds latency limit. Current size: 27. Discarding old audio chunks.
 RealTimeSTT: root - WARNING - Audio queue size exceeds latency limit. Current size: 27. Discarding old audio chunks.
 RealTimeSTT: root - WARNING - Audio queue size exceeds latency limit. Current size: 103. Discarding old audio chunks.
+RealTimeSTT: root - WARNING - Audio queue size exceeds latency limit. Current size: 19. Discarding old audio chunks.
+RealTimeSTT: root - WARNING - Audio queue size exceeds latency limit. Current size: 22. Discarding old audio chunks.
+RealTimeSTT: root - WARNING - Audio queue size exceeds latency limit. Current size: 16. Discarding old audio chunks.
+RealTimeSTT: root - WARNING - Audio queue size exceeds latency limit. Current size: 11. Discarding old audio chunks.
