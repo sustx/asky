@@ -1,37 +1,27 @@
 import pika
 from ollama import chat
 import re
+from utils.connect_man import ConnectMan
+import utils.confy as cf
 
 
 class Genny:
     def __init__(self):
         self.verbose = True
-        # Connection
-        self.connection = pika.BlockingConnection(pika.ConnectionParameters(host='localhost', heartbeat=0))
-        # ASR Input Channel
-        self.channel = self.connection.channel()
-        self.queue = 'asr'
-        self.channel.queue_declare(queue=self.queue)
-        # TTS Output Channel
-        self.send_channel = self.connection.channel()
-        self.send_queue = 'tts'
-        self.send_channel.queue_declare(queue=self.send_queue)
-        # Logging
-        self.log_channel = self.connection.channel()
-        self.log_queue = 'loggy'
-        self.log_channel.queue_declare(queue=self.log_queue)
 
+        # Some context for Genny
+        self.messages = [
+            {'role': 'user', 'content': "my name is Will"},
+            {'role': 'assistant', 'content': "Your name is Asky, whenever asked you respond I'm Asky"}
+        ]
 
-        self.messages = [{'role': 'user', 'content': "my name is Will"}, {'role': 'assistant', 'content': "Your name is Asky, whenever asked you respond I'm Asky"}]
-
-        # Consume
-        self.channel.basic_consume(queue=self.queue, on_message_callback=self.__handle_requests, auto_ack=True)
-        self.channel.start_consuming()
+        self.connect_man = ConnectMan()
+        self.connect_man.consume(queue=cf.ASR_QUEUE, callback=self.__handle_requests)
 
     def __handle_requests(self, ch, method, properties, body):
         input_message = body.decode('utf-8')
         log = f'[{self.__class__.__name__}] input: {input_message}'
-        self.log_channel.basic_publish(exchange='', routing_key=self.log_queue, body=log)
+        self.connect_man.publish(queue=cf.LOG_QUEUE, message=log)
         if self.verbose:
             print(log)
         self.__request_answer(question=input_message)
@@ -97,12 +87,11 @@ class Genny:
             # }
         )
 
-        # No Stream...
         genny_out = self.__clean_output(response["message"]["content"])
         self.messages.append({'role': 'assistant', 'content': genny_out})
-        self.channel.basic_publish(exchange='', routing_key=self.send_queue, body=genny_out)
+        self.connect_man.publish(queue=cf.TTS_QUEUE, message=genny_out)
         log = f'[{self.__class__.__name__}] response: {genny_out}'
-        self.log_channel.basic_publish(exchange='', routing_key=self.log_queue, body=log)
+        self.connect_man.publish(queue=cf.LOG_QUEUE, message=log)
         if self.verbose:
             print(log)
     

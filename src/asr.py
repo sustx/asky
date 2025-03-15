@@ -1,48 +1,35 @@
 from RealtimeSTT import AudioToTextRecorder
-import pika
 import gc
 import sys
+from utils.connect_man import ConnectMan
+import utils.confy as cf
 
 
 class ListenHere:
     def __init__(self):
         self.verbose = True
-        # Connection
-        self.connection = pika.BlockingConnection(pika.ConnectionParameters(host='localhost', heartbeat=0))
-        self.channel = self.connection.channel()
-        self.queue = 'asr'
-        self.channel.queue_declare(queue=self.queue)
-
-        # Logging
-        self.log_channel = self.connection.channel()
-        self.log_queue = 'loggy'
-        self.log_channel.queue_declare(queue=self.log_queue)
-
-        # ASR
-        self.recorder = AudioToTextRecorder(model="tiny.en", language="en")
+        self.connect_man = None
+        self.recorder = None
 
     def start(self):
+        self.connect_man = ConnectMan()
+        self.recorder = AudioToTextRecorder(model="tiny.en", language="en")
         while True:
             self.recorder.text(self.__process_text)
 
     def __process_text(self, text):
         log = f'[{self.__class__.__name__}] publish: {text}'
-        self.channel.basic_publish(exchange='', routing_key=self.queue, body=text)
-        self.log_channel.basic_publish(exchange='', routing_key=self.log_queue, body=log)
+        self.connect_man.publish(queue=cf.ASR_QUEUE, message=text)
+        self.connect_man.publish(queue=cf.LOG_QUEUE, message=log)
         if self.verbose:
             print(log)
 
     def cleanup(self):
         try:
-            # if self.recorder is not None:
-            #     if self.recorder.is_running:
-            #         print('is running')
-            #         self.recorder.stop()
-            #     self.recorder.shutdown()
-            
             self.recorder = None
+            self.connect_man.close()
+            self.connect_man = None
             gc.collect()
-
         except Exception as e:
             print(f"Error during cleanup: {e}")
 
