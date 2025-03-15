@@ -3383,3 +3383,5 @@ RuntimeError: FFmpeg extension is not available.
 2025-03-14 20:31:28.803 - RealTimeSTT: pika.adapters.utils.io_services_utils - DEBUG - Turned off writability watcher: <socket.socket fd=8, family=2, type=1, proto=6, laddr=('127.0.0.1', 59195), raddr=('127.0.0.1', 5672)>
 2025-03-14 20:31:28.804 - RealTimeSTT: root - DEBUG - Waiting for recording start
 RealTimeSTT: root - WARNING - Audio queue size exceeds latency limit. Current size: 27. Discarding old audio chunks.
+RealTimeSTT: root - WARNING - Audio queue size exceeds latency limit. Current size: 27. Discarding old audio chunks.
+RealTimeSTT: root - WARNING - Audio queue size exceeds latency limit. Current size: 103. Discarding old audio chunks.
