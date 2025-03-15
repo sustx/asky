@@ -2,6 +2,7 @@ import logging
 from utils.connect_man import ConnectMan
 import utils.confy as cf
 
+
 class Loggy:
     def __init__(self, log_file="requests.log"):
         self.verbose = True

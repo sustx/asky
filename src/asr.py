@@ -13,7 +13,7 @@ class ListenHere:
 
     def start(self):
         self.connect_man = ConnectMan()
-        self.recorder = AudioToTextRecorder(model="tiny.en", language="en")
+        self.recorder = AudioToTextRecorder(model="base", language="en")
         while True:
             self.recorder.text(self.__process_text)
 
@@ -27,7 +27,6 @@ class ListenHere:
     def cleanup(self):
         try:
             self.recorder = None
-            self.connect_man.close()
             self.connect_man = None
             gc.collect()
         except Exception as e:
