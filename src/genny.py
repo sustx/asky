@@ -21,6 +21,9 @@ class Genny:
         self.log_queue = 'loggy'
         self.log_channel.queue_declare(queue=self.log_queue)
 
+
+        self.messages = [{'role': 'user', 'content': "my name is Will we have met no need to greet me again"}]
+
         # Consume
         self.channel.basic_consume(queue=self.queue, on_message_callback=self.__handle_requests, auto_ack=True)
         self.channel.start_consuming()
@@ -68,16 +71,18 @@ class Genny:
         #         print(log, end='', flush=True)
         #     buffer = buffer.clear()
 
+        self.messages.append({'role': 'user', 'content': question})
         response = chat(
             model='llama3.2:1b', 
-            messages=[{'role': 'user', 'content': question}],
+            messages=self.messages,
             # options={
-            #     "num_predict": 35  # Limits output to 50 tokens
+            #     "num_predict": 50  # Limits output to 50 tokens
             # }
         )
 
         # No Stream...
         genny_out = self.__clean_output(response["message"]["content"])
+        self.messages.append({'role': 'assistant', 'content': genny_out})
         self.channel.basic_publish(exchange='', routing_key=self.send_queue, body=genny_out)
         log = f'[{self.__class__.__name__}] response: {genny_out}'
         self.log_channel.basic_publish(exchange='', routing_key=self.log_queue, body=log)
