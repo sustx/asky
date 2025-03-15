@@ -1,6 +1,4 @@
 from RealtimeSTT import AudioToTextRecorder
-import gc
-import sys
 from utils.connect_man import ConnectMan
 import utils.confy as cf
 
@@ -10,8 +8,9 @@ class ListenHere:
         self.verbose = True
         self.connect_man = None
         self.recorder = None
+        self.__start()
 
-    def start(self):
+    def __start(self):
         self.connect_man = ConnectMan()
         self.recorder = AudioToTextRecorder(model="base", language="en")
         while True:
@@ -24,24 +23,5 @@ class ListenHere:
         if self.verbose:
             print(log)
 
-    def cleanup(self):
-        try:
-            self.recorder = None
-            self.connect_man = None
-            gc.collect()
-        except Exception as e:
-            print(f"Error during cleanup: {e}")
-
-
-def main():
-    asr = ListenHere()
-    try:
-        asr.start()
-    except KeyboardInterrupt:
-        asr.cleanup()
-        sys.exit(0)
-    finally:
-        asr.cleanup()
-
 if __name__ == "__main__":
-    main()
+    ListenHere()
