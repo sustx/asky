@@ -2,6 +2,7 @@ import pika
 
 class ConnectMan:
     def __init__(self):
+        self.purge_first = True
         self.connection = None
         self.channel = None
         self.__connect()
@@ -17,6 +18,10 @@ class ConnectMan:
     def consume(self, queue, callback):
         if not self.channel:
             raise Exception("Connection is not established.")
+        if self.purge_first:
+            self.purge_first = False
+            self.channel.queue_purge(queue=queue)
+
         self.channel.basic_consume(queue=queue, on_message_callback=callback, auto_ack=True)
         self.channel.start_consuming()
 

@@ -6,11 +6,13 @@ from utils.connect_man import ConnectMan
 import utils.confy as cf
 import sounddevice as sa
 import numpy as np
+import json
 
 
 class Speaky:
     def __init__(self):
         self.verbose = True
+        self.incoming_id = 0
 
         # queues and threads for generation and playback
         self.generation_queue = queue.Queue()
@@ -29,14 +31,20 @@ class Speaky:
         self.connect_man = ConnectMan()
         self.connect_man.consume(queue=cf.TTS_QUEUE, callback=self.__handle_requests)
 
-    def __handle_requests(self, ch, method, properties, body):
-        message = body.decode('utf-8')
+    def __queue_request(self, message):
         if message != '.':
             self.generation_queue.put(message)
-            log = f'[{self.__class__.__name__}] speaky_request {message}'
+            log = f'[{self.__class__.__name__}] speaky_request'
             self.connect_man.publish(queue=cf.LOG_QUEUE, message=log)
             if self.verbose:
                 print(log)
+
+    def __handle_requests(self, ch, method, properties, body):
+        message = json.loads(body.decode('utf-8'))
+        m_id = message["id"]
+        message = message["message"]
+        self.__queue_request(message)
+
 
     def __generation_worker(self):
         while True:

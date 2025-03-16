@@ -3,7 +3,7 @@ name = "asky"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
     "RealtimeSTT",
     "pika",
@@ -12,5 +12,19 @@ dependencies = [
     "soundfile",
     "sounddevice",
     "simpleaudio",
-    "tiktoken"
+    "tiktoken",
+    "silero_vad",
+    "mlx_whisper",
+    "numpy",
+    "pyaudio",
+    "mlx_lm",
+    "csm-mlx",
+    "torchaudio",
+    "audiofile",
+    "mlx",
+    "librosa",
+    "pip",
 ]
+
+[tool.uv.sources]
+csm-mlx = { git = "https://github.com/senstella/csm-mlx" }

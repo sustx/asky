@@ -13,3 +13,5 @@ wheels/
 
 .idea
 .idea/
+
+*.wav

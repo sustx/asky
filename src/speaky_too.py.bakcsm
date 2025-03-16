@@ -1,0 +1,101 @@
+from mlx_lm.sample_utils import make_sampler
+from huggingface_hub import hf_hub_download
+from csm_mlx import CSM, csm_1b, generate, Segment
+import numpy as np
+import torch
+import torchaudio
+from utils.connect_man import ConnectMan
+import utils.confy as cf
+import queue
+import threading
+import sounddevice as sa
+import mlx.core as mx
+
+
+class SpeakyCSM:
+    def __init__(self):
+        self.verbose = True
+
+        # queues and threads for generation and playback
+        self.generation_queue = queue.Queue()
+        self.playback_queue = queue.Queue()
+        self.gen_thread = threading.Thread(target=self.__generation_worker, daemon=True)
+        self.play_thread = threading.Thread(target=self.__playback_worker, daemon=True)
+        self.gen_thread.start()
+        self.play_thread.start()
+
+        # TTS Model
+        self.csm = CSM(csm_1b())
+        self.weight = hf_hub_download(repo_id="senstella/csm-1b-mlx", filename="ckpt.safetensors")
+        self.csm.load_weights(self.weight)
+        self.sampler = make_sampler(temp=0.5, min_p=0.1)
+
+        self.speakers = [0, 1, 0, 0]
+        self.transcripts = [
+            "Hey how are you doing.",
+            "Pretty good, pretty good.",
+            "I'm great.",
+            "So happy to be speaking to you.",
+        ]
+        self.audio_paths = [
+            "0.wav",
+            "1.wav",
+            "2.wav",
+            "3.wav",
+        ]
+        self.segments = [
+            Segment(text=transcript, speaker=speaker, audio=self.load_audio(audio_path))
+            for transcript, speaker, audio_path in zip(self.transcripts, self.speakers, self.audio_paths)
+        ]
+
+
+
+        # Consume Requests
+        self.connect_man = ConnectMan()
+        self.connect_man.consume(queue=cf.TTS_QUEUE, callback=self.__handle_requests)
+    
+    def load_audio(self, audio_path):
+        audio_tensor, sample_rate = torchaudio.load(audio_path)
+        audio_tensor = torchaudio.functional.resample(
+            audio_tensor.squeeze(0), orig_freq=sample_rate, new_freq=24000
+        )
+        return mx.array(audio_tensor)
+
+    def __handle_requests(self, ch, method, properties, body):
+        message = body.decode('utf-8')
+        if message != '.':
+            self.generation_queue.put(message)
+            log = f'[{self.__class__.__name__}] speaky_request: {message}'
+            self.connect_man.publish(queue=cf.LOG_QUEUE, message=log)
+            if self.verbose:
+                print(log)
+
+    def __generation_worker(self):
+        while True:
+            message = self.generation_queue.get()
+            audio = generate(
+                self.csm,
+                text=message,
+                speaker=0,
+                context=self.segments,
+                max_audio_length_ms=5_000,
+                sampler=self.sampler, 
+                # Put mlx_lm's sampler here! Supports: temp, top_p, min_p, min_tokens_to_keep, top_k.
+                # Additionally, you can provide `stream` argument to specify what device to use for generation.
+                # https://ml-explore.github.io/mlx/build/html/usage/using_streams.html
+            )
+            self.segments.append(Segment(speaker=0, text=message, audio=mx.array(audio)))
+            self.playback_queue.put(np.asarray(audio))
+            self.generation_queue.task_done()
+
+    def __playback_worker(self):
+        with sa.OutputStream(samplerate=24000, channels=1, blocksize=1024, latency='low') as stream:
+            while True:
+                audio = self.playback_queue.get()
+                audio_data = np.frombuffer(audio, dtype=np.float32)
+                stream.write(audio_data)
+                self.playback_queue.task_done()
+
+
+if __name__ == "__main__":
+    SpeakyCSM()
