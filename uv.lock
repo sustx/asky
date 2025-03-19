@@ -448,7 +448,7 @@ wheels = [
 [[package]]
 name = "csm-mlx"
 version = "0.1.0"
-source = { git = "https://github.com/senstella/csm-mlx#7db1631a4e9d519fb807ec8e954b3c31a3a06815" }
+source = { git = "https://github.com/senstella/csm-mlx#3d5d10ba0483da16c29f66d7d894e218499ce782" }
 dependencies = [
     { name = "mlx" },
     { name = "mlx-lm" },
@@ -1260,8 +1260,8 @@ wheels = [
 
 [[package]]
 name = "moshi-mlx"
-version = "0.2.1"
-source = { git = "https://github.com/kyutai-labs/moshi?subdirectory=moshi_mlx#fcc02ca945b607a761f1c70d74b5716ecbfe7a96" }
+version = "0.2.2"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "huggingface-hub" },
@@ -1272,6 +1272,10 @@ dependencies = [
     { name = "sentencepiece" },
     { name = "sounddevice" },
     { name = "sphn" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f5/3f/6877231ccf7a09a4fabee1f358e6a60d4a11fd2220191e6eb3f1570bf352/moshi_mlx-0.2.2.tar.gz", hash = "sha256:15fb4f15a9c6e48005cd9aacdf440c5f67d085063dfeb4b589e4276ca1cebca5", size = 30683 }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2a/f7/4798e23090c7885cb097e74a48b7ce7beced370875260b713e8e89c9526b/moshi_mlx-0.2.2-py3-none-any.whl", hash = "sha256:c4478ccf2e94ed6c8c42b5133841c7991ce6915835a5362b07d38a0c7509a54e", size = 38110 },
 ]
 
 [[package]]

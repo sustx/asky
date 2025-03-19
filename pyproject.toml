@@ -18,12 +18,13 @@ dependencies = [
     "numpy",
     "pyaudio",
     "mlx_lm",
-    "csm-mlx",
     "torchaudio",
     "audiofile",
     "mlx",
     "librosa",
     "pip",
+    "mlx-lm",
+    "csm-mlx",
 ]
 
 [tool.uv.sources]
