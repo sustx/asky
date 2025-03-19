@@ -7,6 +7,7 @@ import threading
 from utils.connect_man import ConnectMan
 import utils.confy as cf
 from collections import deque
+import time
 
 
 # Audio configuration
@@ -44,7 +45,8 @@ def transcribe_audio():
     print("Starting transcription with VAD... Speak now!")
 
     speech_buffer = []
-    pre_buffer = deque(maxlen=20)
+    # pre_buffer = deque(maxlen=8)
+    pre_buffer = deque(maxlen=32)
 
     while not stop_event.is_set():
         try:
@@ -61,16 +63,18 @@ def transcribe_audio():
                     speech_buffer.append(audio_chunk)
                     speech_data = np.concatenate(speech_buffer)
 
+                    start_time = time.time()
                     result = mlx_whisper.transcribe(
                         speech_data,
                         # path_or_hf_repo="mlx-community/whisper-tiny-mlx",
                         path_or_hf_repo="mlx-community/whisper-large-v3-turbo",
                         # language="en"
                     )
+                    end_time = time.time()
                     transcription = result["text"].strip()
 
                     if transcription:
-                        log = f'[MLX Whisper] [text]: {transcription}'
+                        log = f'[MLX Whisper] [text]: {transcription} took {end_time-start_time:.4f}s'
                         print(log)
                         connect_man.publish(queue=cf.ASR_QUEUE, message=transcription)
                         connect_man.publish(queue=cf.LOG_QUEUE, message=log)
