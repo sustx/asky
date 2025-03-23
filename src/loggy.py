@@ -9,7 +9,7 @@ class Loggy:
 
         self.connect_man = ConnectMan()
 
-        # For logger
+        # file logger
         self.log_file = log_file
         logging.basicConfig(
             filename=log_file,
@@ -27,7 +27,6 @@ class Loggy:
         if self.verbose:
             print(f'[{self.__class__.__name__}] {message}')
 
-        # file log
         self.logger.info(message)
         
         for handler in self.logger.handlers:

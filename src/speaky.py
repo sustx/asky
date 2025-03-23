@@ -7,7 +7,6 @@ import utils.confy as cf
 import sounddevice as sa
 import numpy as np
 import json
-import time
 
 
 class Speaky:
@@ -40,18 +39,14 @@ class Speaky:
 
     def __handle_requests(self, ch, method, properties, body):
         message = json.loads(body.decode('utf-8'))
-        m_id = message["id"]
         message = message["message"]
         self.__queue_request(message)
 
     def __generation_worker(self):
         while True:
             message = self.generation_queue.get()
-            start_time = time.time()
             for _, _, audio in self.pipeline(message, voice='af_heart', speed=1, split_pattern=r'\n+'):
                 self.playback_queue.put(audio)
-            end = time.time()
-            print(f'[{self.__class__.__name__}] [TTSGEN] took: {end-start_time:.4f}s')
             self.generation_queue.task_done()
 
     def __playback_worker(self):

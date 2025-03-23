@@ -5,24 +5,17 @@ import json
 import time
 
 
-class MGenny:
+class Genny:
     def __init__(self):
         self.verbose = True
 
         # Some context for Genny
-        try:
-            self.messages = self.__load_context()
-        except FileNotFoundError:
-            print('file not found')
-            self.messages = [
-                {'role': 'user', 'content': "my name is Will"},
-                {'role': 'assistant', 'content': "Your name is Asky"},
-                {'role': 'user', 'content': "keep your responses brief, thank you"},
-                {'role': 'assistant', 'content': "I will do my best to keep my answers brief while retaining main ideas"},
-                # {'role': 'user', 'content': "two sentences max for the response. Thank you"},
-                # {'role': 'assistant', 'content': "Absolutely! I will do my best to assist with that!"},
-            ]
-            self.__save_context(self.messages)
+        self.messages = [
+            {'role': 'user', 'content': "my name is Will"},
+            {'role': 'assistant', 'content': "Your name is Asky"},
+            {'role': 'user', 'content': "keep your responses brief, thank you"},
+            {'role': 'assistant', 'content': "I will do my best to keep my answers brief while retaining main ideas"},
+        ]
 
         # self.model, self.tokenizer = load("mlx-community/Llama-3.2-3B-Instruct-4bit")
         self.model, self.tokenizer = load("mlx-community/Llama-3.2-1B-Instruct-4bit")
@@ -47,10 +40,10 @@ class MGenny:
             print(log)
         self.__request_answer(question=input_message)
 
-    def __send_to_speak(self, message, time):
+    def __send_to_speak(self, message, generation_time):
         output_message = json.dumps({"message": message, "id": 0}).encode('utf-8')
         self.connect_man.publish(queue=cf.TTS_QUEUE, message=output_message)
-        log = f'[{self.__class__.__name__}] response: {message} generation took {time}s'
+        log = f'[{self.__class__.__name__}] response: {message} generation took {generation_time}s'
         self.connect_man.publish(queue=cf.LOG_QUEUE, message=log)
         if self.verbose:
             print(log)
@@ -67,8 +60,7 @@ class MGenny:
         took = f"{end_time - start_time:.4f}"
         self.__send_to_speak(genny_out, took)
         self.messages.append({'role': 'assistant', 'content': genny_out})
-        self.__save_context(self.messages)
 
 
 if __name__ == "__main__":
-    MGenny()
+    Genny()
