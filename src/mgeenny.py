@@ -11,8 +11,7 @@ class MGenny:
 
         # Some context for Genny
         try:
-            loady = self.__load_context()
-            self.messages = loady
+            self.messages = self.__load_context()
         except FileNotFoundError:
             print('file not found')
             self.messages = [
@@ -33,7 +32,7 @@ class MGenny:
 
     def __save_context(self, context):
         with open('messages.json', 'w') as f:
-            json.dump(self.messages, f, indent=4)
+            json.dump(context, f, indent=4)
 
     def __load_context(self):
         with open('messages.json', 'r') as f:
@@ -53,8 +52,8 @@ class MGenny:
         self.connect_man.publish(queue=cf.TTS_QUEUE, message=output_message)
         log = f'[{self.__class__.__name__}] response: {message} generation took {time}s'
         self.connect_man.publish(queue=cf.LOG_QUEUE, message=log)
-        # if self.verbose:
-        #     print(log)
+        if self.verbose:
+            print(log)
 
     def __request_answer(self, question):
         self.messages.append({"role": "user", "content": question})

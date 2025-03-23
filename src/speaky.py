@@ -1,6 +1,6 @@
 from mlx_audio.tts.models.kokoro import KokoroPipeline
 from mlx_audio.tts.utils import load_model
-import queue
+from queue import Queue
 import threading
 from utils.connect_man import ConnectMan
 import utils.confy as cf
@@ -13,11 +13,10 @@ import time
 class Speaky:
     def __init__(self):
         self.verbose = True
-        self.incoming_id = 0
 
         # queues and threads for generation and playback
-        self.generation_queue = queue.Queue()
-        self.playback_queue = queue.Queue()
+        self.generation_queue = Queue()
+        self.playback_queue = Queue()
         self.gen_thread = threading.Thread(target=self.__generation_worker, daemon=True)
         self.play_thread = threading.Thread(target=self.__playback_worker, daemon=True)
         self.gen_thread.start()
@@ -33,7 +32,6 @@ class Speaky:
         self.connect_man.consume(queue=cf.TTS_QUEUE, callback=self.__handle_requests)
 
     def __queue_request(self, message):
-        # if message != '.':
         self.generation_queue.put(message)
         log = f'[{self.__class__.__name__}] speaky_request'
         self.connect_man.publish(queue=cf.LOG_QUEUE, message=log)
@@ -51,7 +49,6 @@ class Speaky:
             message = self.generation_queue.get()
             start_time = time.time()
             for _, _, audio in self.pipeline(message, voice='af_heart', speed=1, split_pattern=r'\n+'):
-            # for _, _, audio in self.pipeline(message, voice='am_adam', speed=1, split_pattern=r'\n+'):
                 self.playback_queue.put(audio)
             end = time.time()
             print(f'[{self.__class__.__name__}] [TTSGEN] took: {end-start_time:.4f}s')

@@ -45,7 +45,6 @@ def transcribe_audio():
     print("Starting transcription with VAD... Speak now!")
 
     speech_buffer = []
-    # pre_buffer = deque(maxlen=8)
     pre_buffer = deque(maxlen=32)
 
     while not stop_event.is_set():
@@ -68,7 +67,7 @@ def transcribe_audio():
                         speech_data,
                         # path_or_hf_repo="mlx-community/whisper-tiny-mlx",
                         path_or_hf_repo="mlx-community/whisper-large-v3-turbo",
-                        # language="en"
+                        language="en"
                     )
                     end_time = time.time()
                     transcription = result["text"].strip()
